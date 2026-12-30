@@ -2,32 +2,28 @@ import React, { useState, useContext } from "react";
 import "./input.style.css";
 import TotalContext from "../context/total.context";
 import { Add, Minus } from "./images/icons.component";
+import { calculateRowTotal, parseQuantity } from "../utils/quantity";
+
 const Input = ({ name, price, index }) => {
   const [value, setValue] = useState(0);
   const { addNumber } = useContext(TotalContext);
-  //const [totalPrice, setTotalPrice] = totalHelper;
-  let total = value * price;
-  const plus = () => {
-    setValue(value + 1);
-    let payload = total + price;
-    addNumber(payload, index);
+
+  const unitPrice = Number(price) || 0;
+  const total = calculateRowTotal(value, unitPrice);
+
+  const updateValue = (nextValue) => {
+    const quantity = parseQuantity(nextValue);
+    setValue(quantity);
+    addNumber(calculateRowTotal(quantity, unitPrice), index);
   };
 
-  const minus = () => {
-    if (value <= 0) {
-      setValue(0);
-    } else {
-      setValue(value - 1);
-      let payload = total - price;
-      addNumber(payload, index);
-    }
-  };
+  const plus = () => updateValue(value + 1);
+
+  const minus = () => updateValue(Math.max(0, value - 1));
 
   const handleChange = (e) => {
     e.preventDefault();
-    setValue(e.target.value);
-    let payload = price * e.target.value;
-    addNumber(payload, index);
+    updateValue(e.target.value);
   };
 
   React.useEffect(() => {
@@ -44,7 +40,7 @@ const Input = ({ name, price, index }) => {
           </p>
         </div>
 
-        <button onClick={() => plus()} className="input-icon">
+        <button type="button" onClick={() => plus()} className="input-icon">
           {Add}
         </button>
         <input
@@ -54,7 +50,7 @@ const Input = ({ name, price, index }) => {
           value={value}
           onChange={(e) => handleChange(e)}
         />
-        <button onClick={() => minus()} className="input-icon">
+        <button type="button" onClick={() => minus()} className="input-icon">
           {Minus}
         </button>
         <div className="display-result">

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 
 import TotalContext from "./total.context";
+import { sumTotal } from "../utils/quantity";
 
 const API_URL = "https://api.collectapi.com/economy/goldPrice";
 const API_KEY = "apikey 6ir98Q5slIwaWaRHHoqNFr:4rUydREoQA4XeR0cEw3Wsh";
@@ -28,23 +29,15 @@ const TotalProvider = ({ children }) => {
       .catch((error) => console.log(error.message));
   };
 
-  const getTotalPrice = () => {
-    let total = totalList.reduce((acc, num) => acc + num, 0);
-    return total.toFixed(2);
-  };
+  const getTotalPrice = () => sumTotal(totalList).toFixed(2);
 
   const addNumber = (number, index) => {
-    if (totalList[index] !== undefined) {
-      let newList = totalList.map((item, idx) => {
-        if (idx === index) {
-          return number;
-        }
-        return item;
-      });
-      setTotalList(newList);
-    } else {
-      setTotalList((oldArray) => [...oldArray, number]);
-    }
+    const value = Number.isFinite(number) ? number : 0;
+    setTotalList((previousList) => {
+      const newList = [...previousList];
+      newList[index] = value;
+      return newList;
+    });
   };
 
   return (
